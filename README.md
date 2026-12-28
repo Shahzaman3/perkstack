@@ -50,7 +50,7 @@ on conflict(singleton) do update set token_hash = excluded.token_hash;
 ```
 
 5. Apply [expansion.sql](supabase/expansion.sql) for the additional indexes and section constraint. Run `node --env-file=.env.local supabase/seed.mjs` for initial population. The seed skips existing slugs. Re-running it can restore deleted seed offers.
-6. Store the four required values in Vercel as sensitive, server-only variables and deploy this folder as a Next.js application. The [source repository](https://github.com/Shahzaman3/perkstack) uses the main branch. The current Vercel deployment was uploaded directly. Automatic deployments require a separate Git integration.
+6. Store the four required values in Vercel as sensitive, server-only variables and deploy this folder as a Next.js application. The [source repository](https://github.com/Shahzaman3/perkstack) uses the main branch. Vercel builds each push to `main` and publishes successful production deployments to [perkstack-nu.vercel.app](https://perkstack-nu.vercel.app). Check the deployment status on the GitHub commit or in the Vercel dashboard.
 
 ## Catalog scope
 
