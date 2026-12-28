@@ -1107,3 +1107,21 @@ nav [aria-current="page"] {
 .unlockform a.btn:hover {
   background: var(--soft);
 }
+
+.unlockform a.followProfile {
+  background: #15171c;
+  color: white;
+  border-color: transparent;
+}
+.unlockform a.followProfile:hover {
+  background: #303543;
+  color: white;
+}
+.unlockform :disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.unlockform small[role="status"] {
+  text-align: center;
+  color: var(--muted);
+}

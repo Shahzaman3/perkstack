@@ -123,8 +123,9 @@ export function config(): Pass {
   const target = canonicalPost(process.env.X_POST_URL);
   const creator =
     process.env.X_CREATOR?.trim().replace(/^@/, "") ||
-    target?.split("/")[3] ||
-    "";
+    (target && target.split("/")[3] !== "shazxcode"
+      ? target.split("/")[3]
+      : "ShazXcode");
   const post =
     target &&
     creator.toLowerCase() === target.split("/")[3] &&

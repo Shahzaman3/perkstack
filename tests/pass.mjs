@@ -12,7 +12,7 @@ const submit = (url, confirm) =>
     headers: { origin, "Content-Type": "application/json" },
     body: JSON.stringify({ url, confirm }),
   });
-const correct = "https://x.com/PerkTest/status/123456789";
+const correct = "https://x.com/ShazXcode/status/123456789";
 for (const bad of [
   "https://twitter.com/other/status/123456789",
   correct + "0",
@@ -24,7 +24,7 @@ for (const bad of [
 ])
   assert.equal((await submit(bad, "on")).status, 400, bad);
 const res = await submit(
-  "https://mobile.twitter.com/perktest/status/123456789/?s=20",
+  "https://mobile.twitter.com/shazxcode/status/123456789/?s=20",
 );
 assert.equal(res.status, 200);
 assert.equal((await submit(correct, false)).status, 200);
@@ -34,6 +34,11 @@ assert.match(set, /SameSite=lax/i);
 assert.match(set, /Max-Age=2592000/);
 const cookie = set.split(";")[0];
 const home = await page("/");
+assert.ok(home.includes('href="https://x.com/ShazXcode"'));
+assert.ok(
+  home.indexOf("Paste the X post link here") <
+    home.indexOf('href="https://x.com/ShazXcode"'),
+);
 assert.ok(home.includes("Paste the X post link here"));
 assert.ok((await page("/", cookie)).includes("Access Unlocked"));
 for (const path of [

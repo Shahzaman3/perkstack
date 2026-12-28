@@ -12,13 +12,6 @@ export function Unlock({
 }) {
   const [state, set] = useState(""),
     router = useRouter();
-  if (!pass.post)
-    return (
-      <p role="status">
-        Unlocking is temporarily unavailable. You can still browse every
-        benefit.
-      </p>
-    );
   if (state === "done")
     return (
       <div className="accessok" role="status">
@@ -31,6 +24,7 @@ export function Unlock({
       className="unlockform"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (!pass.post) return;
         const url = new FormData(e.currentTarget).get("url");
         set("busy");
         try {
@@ -54,15 +48,22 @@ export function Unlock({
       }}
     >
       <div>
-        <a
-          className="btn"
-          href={pass.post}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open X post <ArrowUpRight size={16} />
-        </a>
+        {pass.post ? (
+          <a
+            className="btn"
+            href={pass.post}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open X post <ArrowUpRight size={16} />
+          </a>
+        ) : (
+          <button className="btn" type="button" disabled>
+            Open X post
+          </button>
+        )}
         <input
+          disabled={!pass.post}
           type="url"
           name="url"
           required
@@ -72,13 +73,24 @@ export function Unlock({
           autoComplete="off"
         />
       </div>
+      <a
+        className="btn followProfile"
+        href={"https://x.com/" + pass.creator}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Follow @{pass.creator} on X <ArrowUpRight size={16} />
+      </a>
       <label>
         <input type="checkbox" />I follow @{pass.creator} on X
       </label>
-      <button className="btn" disabled={state === "busy"}>
+      <button className="btn" disabled={!pass.post || state === "busy"}>
         <LockKeyholeOpen size={17} />
         {state === "busy" ? "Unlocking…" : "Unlock All Benefits"}
       </button>
+      {!pass.post && (
+        <small role="status">The unlock post is coming soon.</small>
+      )}
       {state && state !== "busy" && <small role="alert">{state}</small>}
     </form>
   );
