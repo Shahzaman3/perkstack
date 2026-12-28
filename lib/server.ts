@@ -1,3 +1,4 @@
+import { canonicalPost } from "./post";
 import { availability, ids, answer, accessTypes } from "./discovery";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
@@ -13,7 +14,7 @@ import {
   statuses,
   categories,
 } from "./model";
-import seed from "./offers.json";
+import { readFile } from "node:fs/promises";
 export function db() {
   const { SUPABASE_URL, SUPABASE_KEY, PERKSTACK_DB_TOKEN } = process.env;
   if (!SUPABASE_URL || !SUPABASE_KEY || !PERKSTACK_DB_TOKEN)
@@ -24,7 +25,10 @@ export function db() {
   });
 }
 export const offers = cache(async (): Promise<Offer[]> => {
-  if (!process.env.SUPABASE_URL && !process.env.VERCEL) return seed;
+  if (!process.env.SUPABASE_URL && !process.env.VERCEL)
+    return JSON.parse(
+      await readFile(process.cwd() + "/lib/offers.json", "utf8"),
+    );
   const all: Offer[] = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await db()
@@ -77,44 +81,70 @@ const sign = (value: string) =>
   createHmac("sha256", adminKey()).update(value).digest("hex");
 export async function authorized(name: "admin" | "pass") {
   const token = (await cookies()).get("ps_" + name)?.value || "";
+  if (name === "pass" && !config().post) return false;
   const [end, mac] = token.split(".");
   return (
     adminKey().length >= 24 &&
     Number(end) > Date.now() &&
     !!mac &&
-    safeEqual(mac, sign(name + ":" + end))
+    safeEqual(
+      mac,
+      sign(
+        name === "pass"
+          ? "pass:v2:" + config().post + ":" + end
+          : name + ":" + end,
+      ),
+    )
   );
 }
 export async function session(name: "admin" | "pass", seconds: number) {
   if (adminKey().length < 24) throw Error("Configure ADMIN_SECRET first");
   const end = String(Date.now() + seconds * 1000);
-  (await cookies()).set("ps_" + name, end + "." + sign(name + ":" + end), {
-    path: "/",
-    secure:
-      !!process.env.VERCEL || process.env.SITE_URL?.startsWith("https://"),
-    httpOnly: true,
-    sameSite: "lax",
-    maxAge: seconds,
-  });
+  (await cookies()).set(
+    "ps_" + name,
+    end +
+      "." +
+      sign(
+        name === "pass"
+          ? "pass:v2:" + config().post + ":" + end
+          : name + ":" + end,
+      ),
+    {
+      path: "/",
+      secure:
+        !!process.env.VERCEL || process.env.SITE_URL?.startsWith("https://"),
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: seconds,
+    },
+  );
 }
-export function config(): Pass | undefined {
-  const creator = process.env.X_CREATOR?.replace(/^@/, "");
-  if (process.env.PASS_ENABLED !== "true") return;
-  if (!creator || !/^\w{1,15}$/.test(creator) || adminKey().length < 24)
-    throw Error("Invalid access pass settings");
+export function config(): Pass {
+  const target = canonicalPost(process.env.X_POST_URL);
+  const creator =
+    process.env.X_CREATOR?.trim().replace(/^@/, "") ||
+    target?.split("/")[3] ||
+    "";
+  const post =
+    target &&
+    creator.toLowerCase() === target.split("/")[3] &&
+    adminKey().length >= 24
+      ? target
+      : "";
   return {
     creator,
+    post,
     days: Math.max(
       1,
       Math.min(365, Math.floor(Number(process.env.PASS_DAYS) || 30)),
     ),
   };
 }
+export const currentPass = cache(async () =>
+  (await authorized("pass")) ? undefined : config(),
+);
 export const catalog = cache(async () => {
-  const pass = (await authorized("pass")) ? undefined : config();
-  const preview = (process.env.PREVIEW_SLUGS || featured.join(","))
-    .split(",")
-    .map((s) => s.trim());
+  const pass = await currentPass();
   const items: Listing[] = (await offers()).map(
     ({
       about,
@@ -131,7 +161,7 @@ export const catalog = cache(async () => {
     }) => ({
       ...entry,
       status: availability(entry),
-      locked: !!pass && !preview.includes(entry.slug),
+      locked: !!pass,
     }),
   );
   return { items, pass };

@@ -64,7 +64,7 @@ export type Suggestion = {
   message: string;
   added: string;
 };
-export type Pass = { creator: string; days: number };
+export type Pass = { creator: string; post: string; days: number };
 export const featured = [
   "github",
   "figma",

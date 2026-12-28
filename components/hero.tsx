@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { Unlock } from "./unlock";
 import { Mark } from "./shell";
 import { OfferLink, Logo } from "./cards";
 import { Listing, Pass, matches } from "@/lib/model";
@@ -240,23 +241,43 @@ export function Hero({
           </svg>
         </div>
         <div className="copy">
-          <h1>
-            You’re probably paying for
-            <br className="desktopbreak" /> things you can get{" "}
-            <span>
-              for free.
-              <svg viewBox="0 0 210 16" preserveAspectRatio="none" aria-hidden>
-                <path
-                  d="M2 13Q73 -6 206 9Q212 12 202 12Q98 4 5 16Q0 17 2 13"
-                  fill="currentColor"
-                />
-              </svg>
-            </span>
-          </h1>
-          <p>
-            Discover premium subscriptions, exclusive student benefits, and
-            incredible offers you’re already eligible for.
-          </p>
+          {pass ? (
+            <>
+              <h1>
+                Unlock Every Benefit <span>for Free</span>
+              </h1>
+              <p>
+                Get full access to premium subscriptions, exclusive student
+                benefits, and hundreds of hidden perks.
+              </p>
+              <Unlock pass={pass} />
+            </>
+          ) : (
+            <>
+              <div className="accessok">✓ Access Unlocked</div>
+              <h1>
+                You’re probably paying for
+                <br className="desktopbreak" /> things you can get{" "}
+                <span>
+                  for free.
+                  <svg
+                    viewBox="0 0 210 16"
+                    preserveAspectRatio="none"
+                    aria-hidden
+                  >
+                    <path
+                      d="M2 13Q73 -6 206 9Q212 12 202 12Q98 4 5 16Q0 17 2 13"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </span>
+              </h1>
+              <p>
+                Discover premium subscriptions, exclusive student benefits, and
+                incredible offers you’re already eligible for.
+              </p>
+            </>
+          )}
           <div
             className="searchbox"
             onBlur={(e) => {

@@ -166,14 +166,14 @@ export function Detail({
           )}
           {full && status === "Available" ? (
             <a target="_blank" rel="noreferrer" href={full.url} className="btn">
-              Claim This Perk <ArrowUpRight />
+              Claim Benefit <ArrowUpRight />
             </a>
-          ) : pass && !full ? (
+          ) : pass && !full && status === "Available" ? (
             <button
               className="btn"
               onClick={() => open({ type: "unlock", link, pass })}
             >
-              <LockKeyhole /> Unlock perk
+              <LockKeyhole /> Unlock to Claim
             </button>
           ) : (
             <p>

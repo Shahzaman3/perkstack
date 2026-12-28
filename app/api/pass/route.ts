@@ -1,29 +1,14 @@
 import { session, config, body, fail } from "@/lib/server";
+import { canonicalPost } from "@/lib/post";
 export async function POST(request: Request) {
   const value = await body(request),
     pass = config();
-  if (!pass || value?.confirm !== "on")
-    return fail("Confirm the action to continue.");
-  try {
-    const url = new URL(value.url);
-    const [, handle, status, id, ...extra] = url.pathname.split("/");
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.port ||
-      !["x.com", "www.x.com", "twitter.com", "www.twitter.com"].includes(
-        url.hostname,
-      ) ||
-      handle.toLowerCase() !== pass.creator.toLowerCase() ||
-      status !== "status" ||
-      !/^\d{1,22}$/.test(id) ||
-      extra.some(Boolean)
-    )
-      throw Error();
-  } catch {
-    return fail("Use a valid X post link from @" + pass.creator + ".");
-  }
+  if (!pass.post) return fail("Unlocking is temporarily unavailable.", 503);
+  if (!value || canonicalPost(value.url) !== pass.post)
+    return fail("Paste the link to the designated X post.");
   await session("pass", pass.days * 86400);
-  return Response.json({ ok: true });
+  return Response.json(
+    { ok: true },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

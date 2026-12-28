@@ -980,3 +980,130 @@ nav [aria-current="page"] {
     gap: 4px;
   }
 }
+.accessmark,
+.accessok,
+.unlockform label,
+.unlockform > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.accessmark {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--blue);
+  min-width: 34px;
+  min-height: 38px;
+}
+.accessok,
+.accessmark.granted {
+  color: light-dark(#06744f, #66eac2);
+}
+.accessok {
+  margin: 12px auto 22px;
+  font-weight: 650;
+  animation: reward 0.45s ease-out;
+}
+@keyframes reward {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.97);
+  }
+}
+.unlockform {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 548px);
+  margin: 0 auto 22px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg);
+  box-shadow: 0 12px 38px #28449010;
+}
+.unlockform > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.unlockform input[type="url"] {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 15px;
+  padding: 0 12px;
+  height: 46px;
+  color: inherit;
+  background: transparent;
+}
+.unlockform label {
+  font-size: 14px;
+  cursor: pointer;
+  justify-self: center;
+}
+.unlockform input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+}
+.unlockform .btn {
+  min-height: 46px;
+  justify-content: center;
+}
+.unlockform button.btn {
+  background: var(--button);
+  color: white;
+}
+.mast:has(.unlockform) {
+  padding-top: clamp(24px, 3vw, 46px);
+  padding-bottom: 22px;
+}
+.mast:has(.unlockform) .copy h1 {
+  font-size: clamp(32px, 4.2vw, 62px);
+  text-wrap: balance;
+}
+.mast:has(.unlockform) .copy > p {
+  margin: 14px auto 20px;
+}
+@media (max-width: 1390px) {
+  .headerSubmit {
+    display: none;
+  }
+}
+@media (max-width: 1190px) {
+  .accessmark span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .unlockform > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .unlockform input[type="url"] {
+    font-size: 16px;
+  }
+  .unlockform {
+    gap: 12px;
+    padding: 12px;
+  }
+  .mast:has(.unlockform) .copy > p {
+    font-size: 14px;
+  }
+  .actions > .share {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .accessok {
+    animation: none;
+  }
+}
+.unlockform a.btn {
+  background: var(--bg);
+  color: var(--blue);
+  border: 1px solid var(--line);
+}
+.unlockform a.btn:hover {
+  background: var(--soft);
+}

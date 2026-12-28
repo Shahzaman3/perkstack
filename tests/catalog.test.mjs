@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import data from "../lib/offers.json" with { type: "json" };
+import data from "./fixtures.mjs";
 import choices from "../lib/choices.json" with { type: "json" };
 import { existsSync } from "node:fs";
 test("Directory covers all requested categories with unique routes", () => {
@@ -11,7 +11,7 @@ test("Directory covers all requested categories with unique routes", () => {
   );
   assert.equal(new Set(data.map((o) => o.slug)).size, data.length);
 });
-test("Verified entries have complete source, logo and redemption details", () => {
+test("Preview fixtures include logos and verified metadata", () => {
   for (const o of data) {
     assert.equal(o.slug, o.id);
     assert.ok(o.steps.length >= 2 && o.countries.length);

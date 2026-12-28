@@ -1,3 +1,4 @@
+import { currentPass } from "@/lib/server";
 import type { Metadata } from "next";
 import "./style.css";
 import "./discovery.css";
@@ -12,7 +13,11 @@ export const metadata: Metadata = {
   description:
     "Explore free software, AI tools, cloud credits and verified student discounts. Find what you qualify for and save your favorites.",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
@@ -21,7 +26,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             __html: `try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}`,
           }}
         />
-        <Shell>{children}</Shell>
+        <Shell access={await currentPass()}>{children}</Shell>
       </body>
     </html>
   );

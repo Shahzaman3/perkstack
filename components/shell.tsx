@@ -1,4 +1,5 @@
 "use client";
+import { Unlock } from "./unlock";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -39,6 +40,7 @@ import {
   PanelsTopLeft,
   ArrowRight,
   LockKeyhole,
+  LockKeyholeOpen,
 } from "lucide-react";
 import { sections } from "@/lib/discovery";
 import { categories, Pass } from "@/lib/model";
@@ -99,7 +101,13 @@ function read(key: string): string[] {
     return [];
   }
 }
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+  children,
+  access,
+}: {
+  children: ReactNode;
+  access?: Pass;
+}) {
   const path = usePathname(),
     [saved, setSaved] = useState<string[]>([]),
     [recent, setRecent] = useState<string[]>([]),
@@ -215,7 +223,22 @@ export function Shell({ children }: { children: ReactNode }) {
             <Brand />
             <nav>{links}</nav>
             <div className="actions">
-              {submit}
+              {access ? (
+                <button
+                  className="accessmark"
+                  aria-label="Unlock all benefits"
+                  onClick={() => show({ type: "unlock", pass: access })}
+                >
+                  <LockKeyhole size={16} />
+                  <span>Unlock</span>
+                </button>
+              ) : (
+                <span className="accessmark granted" title="Access Unlocked">
+                  <LockKeyholeOpen size={16} />
+                  <span>Unlocked</span>
+                </span>
+              )}
+              <span className="headerSubmit">{submit}</span>
               <button
                 className="icon theme"
                 aria-label={dark ? "Light mode" : "Dark mode"}
@@ -322,24 +345,16 @@ function Panel({
     const payload = Object.fromEntries(new FormData(e.currentTarget));
     const report = type === "report";
     try {
-      const res = await fetch("/api/" + (pass ? "pass" : "feedback"), {
+      const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          pass
-            ? payload
-            : {
-                ...payload,
-                kind: report ? "report" : "suggest",
-                ...(report ? { name: o.title, url: o.link } : {}),
-              },
-        ),
+        body: JSON.stringify({
+          ...payload,
+          kind: report ? "report" : "suggest",
+          ...(report ? { name: o.title, url: o.link } : {}),
+        }),
       });
       if (!res.ok) throw Error((await res.json()).error);
-      if (pass) {
-        location.assign(o.link || "/");
-        return;
-      }
       setDone(true);
     } catch (err) {
       setError((err as Error).message || "Please try again later.");
@@ -368,7 +383,7 @@ function Panel({
                 submit: "Submit a perk",
                 share: o.title ? "Share " + o.title : "Share PerkStack",
                 report: "Report " + o.title,
-                unlock: "Unlock the directory",
+                unlock: "Unlock Every Benefit for Free",
               }[type]
             }
           </h2>
@@ -435,7 +450,8 @@ function Panel({
             )}
           </>
         )}
-        {["report", "submit", "unlock"].includes(type) &&
+        {type === "unlock" && pass && <Unlock pass={pass} onSuccess={close} />}
+        {["report", "submit"].includes(type) &&
           (done ? (
             <>
               <p>
@@ -448,87 +464,48 @@ function Panel({
             </>
           ) : (
             <form className="form" onSubmit={send}>
-              {pass ? (
-                <>
-                  <p>
-                    Visit the creator on X, then paste a link to one of their
-                    posts. Access lasts {pass.days} days in this browser.
-                  </p>
-                  <a
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="textlink"
-                    href={"https://x.com/" + pass.creator}
-                  >
-                    Visit @{pass.creator} <ArrowUpRight size={16} />
-                  </a>
-                  <label>
-                    Post URL
-                    <input
-                      required
-                      name="url"
-                      type="url"
-                      placeholder={
-                        "https://x.com/" + pass.creator + "/status/…"
-                      }
-                    />
-                  </label>
-                  <label className="check">
-                    <input required type="checkbox" name="confirm" />I confirm I
-                    followed @{pass.creator} on X.
-                  </label>
-                  <small>
-                    We check the URL format and creator handle only. We cannot
-                    verify your X account, the post or a follow.
-                  </small>
-                </>
-              ) : (
-                <>
-                  {type === "submit" && (
-                    <>
-                      <p>
-                        Know a benefit we missed? We check each suggestion
-                        before publishing.
-                      </p>
-                      <label>
-                        Product name
-                        <input name="name" maxLength={100} required />
-                      </label>
-                      <label>
-                        Official offer URL
-                        <input
-                          name="url"
-                          type="url"
-                          placeholder="https://"
-                          required
-                        />
-                      </label>
-                    </>
-                  )}
-                  <label>
-                    {type === "report"
-                      ? "What’s incorrect or expired?"
-                      : "What does the offer include?"}
-                    <textarea
-                      name="message"
-                      required
-                      minLength={8}
-                      maxLength={1500}
-                      rows={4}
-                    />
-                  </label>
-                  <small>Please leave out personal details.</small>
-                </>
-              )}
+              <>
+                {type === "submit" && (
+                  <>
+                    <p>
+                      Know a benefit we missed? We check each suggestion before
+                      publishing.
+                    </p>
+                    <label>
+                      Product name
+                      <input name="name" maxLength={100} required />
+                    </label>
+                    <label>
+                      Official offer URL
+                      <input
+                        name="url"
+                        type="url"
+                        placeholder="https://"
+                        required
+                      />
+                    </label>
+                  </>
+                )}
+                <label>
+                  {type === "report"
+                    ? "What’s incorrect or expired?"
+                    : "What does the offer include?"}
+                  <textarea
+                    name="message"
+                    required
+                    minLength={8}
+                    maxLength={1500}
+                    rows={4}
+                  />
+                </label>
+                <small>Please leave out personal details.</small>
+              </>
               <button className="btn" disabled={busy}>
-                {pass ? <LockKeyhole size={16} /> : null}
                 {busy
                   ? "Sending…"
-                  : pass
-                    ? "Unlock perks"
-                    : type === "report"
-                      ? "Send report"
-                      : "Submit for review"}
+                  : type === "report"
+                    ? "Send report"
+                    : "Submit for review"}
                 <ArrowRight size={16} />
               </button>
             </form>

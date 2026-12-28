@@ -5,7 +5,6 @@ import {
   GraduationCap,
   Globe2,
   BadgeCheck,
-  LockKeyhole,
   ChevronLeft,
   ChevronRight,
   Zap,
@@ -15,7 +14,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { region, displayDate, Listing, Pass } from "@/lib/model";
 import { badges, soon } from "@/lib/discovery";
-import { Save, useSite } from "./shell";
+import { Save } from "./shell";
 export function Logo({ o }: { o: Listing }) {
   return (
     <span className={"logo logo-" + o.slug}>
@@ -41,20 +40,8 @@ export function OfferLink({
   children: React.ReactNode;
   className?: string;
 }) {
-  const { open } = useSite();
-  const link = "/perks/" + o.slug;
   return (
-    <Link
-      href={link}
-      prefetch={false}
-      className={className}
-      onClick={(e) => {
-        if (o.locked && pass) {
-          e.preventDefault();
-          open({ type: "unlock", link, pass });
-        }
-      }}
-    >
+    <Link href={"/perks/" + o.slug} prefetch={false} className={className}>
       {children}
     </Link>
   );
@@ -161,10 +148,7 @@ export function Card({ o, pass }: { o: Listing; pass?: Pass }) {
       <h3>
         <OfferLink pass={pass} o={o}>
           {o.name}
-          <span className="sr-only">
-            {" "}
-            • {o.locked ? "Unlock" : "View Benefit"}
-          </span>
+          <span className="sr-only"> • View Benefit</span>
         </OfferLink>
       </h3>
       <p>{o.description}</p>
@@ -206,17 +190,7 @@ export function Card({ o, pass }: { o: Listing; pass?: Pass }) {
             : "Not yet verified"}
         </small>
         <span className="textlink">
-          {o.locked ? (
-            <>
-              <LockKeyhole />
-              Unlock
-            </>
-          ) : (
-            <>
-              View Benefit
-              <ArrowRight />
-            </>
-          )}
+          View Benefit <ArrowRight />
         </span>
       </div>
     </article>

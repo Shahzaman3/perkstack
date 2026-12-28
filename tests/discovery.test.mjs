@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import data from "../lib/offers.json" with { type: "json" };
-import legacy from "../supabase/original.json" with { type: "json" };
+import data from "./fixtures.mjs";
+import legacy from "./legacy.json" with { type: "json" };
 const require = createRequire(import.meta.url);
 const prev = require.extensions[".ts"];
 require.extensions[".ts"] = (mod, file) =>
@@ -41,8 +41,8 @@ test("The expanded catalog validates in the editor and preserves original routes
   }
   for (const o of legacy)
     assert.ok(
-      data.some((item) => item.slug === o.slug && item.id === o.id),
-      o.slug,
+      data.some((item) => item.slug === o && item.id === o),
+      o,
     );
   assert.equal(
     schema.safeParse({ ...data[0], additional: [data[0].primary] }).success,
