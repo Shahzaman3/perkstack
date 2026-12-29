@@ -1,3 +1,4 @@
+import { record } from "@/lib/activity";
 import { session, config, body, fail } from "@/lib/server";
 import { canonicalPost } from "@/lib/post";
 export async function POST(request: Request) {
@@ -7,6 +8,7 @@ export async function POST(request: Request) {
   if (!value || canonicalPost(value.url) !== pass.post)
     return fail("Paste the link to the designated X post.");
   await session("pass", pass.days * 86400);
+  record(request, value.visitor, "unlock");
   return Response.json(
     { ok: true },
     { headers: { "Cache-Control": "private, no-store" } },

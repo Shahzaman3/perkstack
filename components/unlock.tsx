@@ -1,4 +1,5 @@
 "use client";
+import { track, visitor } from "./activity";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, LockKeyholeOpen, ArrowUpRight } from "lucide-react";
@@ -31,7 +32,7 @@ export function Unlock({
           const res = await fetch("/api/pass", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url }),
+            body: JSON.stringify({ url, visitor: visitor() }),
           });
           if (!res.ok) {
             set((await res.json()).error);
@@ -52,6 +53,10 @@ export function Unlock({
           <a
             className="btn"
             href={pass.post}
+            onClick={() => track("click")}
+            onAuxClick={(e) => {
+              if (e.button === 1) track("click");
+            }}
             target="_blank"
             rel="noopener noreferrer"
           >

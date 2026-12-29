@@ -1,4 +1,5 @@
 "use client";
+import { track } from "./activity";
 import { Unlock } from "./unlock";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -108,8 +109,20 @@ export function Shell({
   children: ReactNode;
   access?: Pass;
 }) {
-  const path = usePathname(),
-    [saved, setSaved] = useState<string[]>([]),
+  const path = usePathname();
+  useEffect(() => {
+    if (path === "/admin" || path.startsWith("/admin/")) return;
+    const view = () => {
+      if (document.visibilityState === "visible") {
+        track("view");
+        document.removeEventListener("visibilitychange", view);
+      }
+    };
+    document.addEventListener("visibilitychange", view);
+    view();
+    return () => document.removeEventListener("visibilitychange", view);
+  }, [path]);
+  const [saved, setSaved] = useState<string[]>([]),
     [recent, setRecent] = useState<string[]>([]),
     [ready, setReady] = useState(false),
     [overlay, show] = useState<Overlay>(),
