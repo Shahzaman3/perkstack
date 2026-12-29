@@ -1,4 +1,5 @@
 "use client";
+import Analytics from "./analytics";
 import { useEffect, useState, FormEvent } from "react";
 import {
   categories,
@@ -311,6 +312,7 @@ export default function Admin() {
         </form>
       ) : (
         <>
+          <Analytics />
           <div className="between">
             <p>
               {items.length} unique benefits ·{" "}

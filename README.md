@@ -69,3 +69,13 @@ Set X_POST_URL to the creator’s HTTPS X post URL in .env.local and Vercel Prod
 The server compares the handle and exact post ID. Following and engagement are never checked. The URL is public and anyone with the link can unlock the catalog. A signed HTTP-only cookie grants access in that browser. Only the authorized admin endpoint returns the complete private catalog. Keep the provider audit and all database snapshots private. Earlier public Git history may still contain previously published redemption information.
 
 To integration test locally with the private catalog snapshot and ADMIN_SECRET configured, build and run `SUPABASE_URL='' X_CREATOR=ShazXcode X_POST_URL=https://x.com/ShazXcode/status/123456789 PASS_DAYS=30 npm start -- -H 127.0.0.1 -p 3202`. Run `node tests/pass.mjs` in another terminal. The sample post is for local testing only.
+
+## Website analytics
+
+Apply `supabase/analytics.sql` once after the base schema. The signed-in admin dashboard reads totals and daily breakdowns for today, 7 days, 30 days or all time. Refresh the panel to fetch new activity. Dates are UTC, including today. The all-time totals cover every recorded day while the table shows the latest 30 active days.
+
+A random browser ID in local storage is hashed on the server before counting. Each browser contributes once per selected period to each applicable unique count, even across days. Clearing storage, switching devices, private browsing or blocked storage can increase the estimate. Rotating ADMIN_SECRET also changes these hashes. The activity table stores daily counters without IP addresses, raw IDs, URLs or X accounts. Counters remain until removed. Tracking begins at deployment.
+
+Visible public page loads and path changes count as views. Filters on the same page do not add views. X clicks measure the Open X post link on the hero and modal, excluding profile follows. Successful pass issuance counts as an unlock regardless of whether the visitor clicked through or already had the post link. The percentage uses unique unlocking browsers divided by all observed browsers. Browser events are estimates. Automated traffic, blocked requests and extensions can affect the numbers.
+
+The server separates Vercel production from local and preview traffic. Run `node --env-file=.env.local tests/analytics.mjs` against a local build on port 3202 with the database configured and VERCEL_ENV unset. This creates non-production test activity only.

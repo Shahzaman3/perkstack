@@ -1,0 +1,120 @@
+.insights {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 24px;
+  margin-bottom: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.insightHead,
+.insightHead div,
+.metricGrid > div > div {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.insightHead {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.insightHead h2 {
+  margin: 0;
+}
+.insightHead button,
+.insightHead select {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.metricGrid > div {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.metricGrid > div > div {
+  font-weight: 650;
+  font-size: 14px;
+}
+.metricGrid svg {
+  color: var(--blue);
+}
+.metricGrid > div:nth-child(2) svg {
+  color: #a575ee;
+}
+.metricGrid > div:last-child svg {
+  color: #13a97e;
+}
+.metricGrid strong {
+  display: block;
+  font: 750 34px/1.2 var(--font);
+  letter-spacing: -0.04em;
+  margin: 12px 0 4px;
+}
+.metricGrid small,
+.insights p,
+.dailyCounts caption {
+  font-size: 13px;
+  color: var(--muted);
+}
+.insights p {
+  margin-top: 15px;
+  line-height: 1.6;
+}
+.insights summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--blue);
+  font-weight: 600;
+  margin-top: 12px;
+}
+.dailyCounts {
+  overflow: auto;
+  max-height: 320px;
+}
+.dailyCounts table {
+  font-size: 14px;
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+}
+.dailyCounts caption,
+.dailyCounts th:first-child {
+  text-align: left;
+}
+.dailyCounts th,
+.dailyCounts td,
+.dailyCounts caption {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 650px) {
+  .metricGrid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .metricGrid > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 14px;
+    gap: 4px;
+  }
+  .metricGrid strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    margin: 0;
+    font-size: 28px;
+  }
+  .metricGrid small {
+    padding-left: 26px;
+  }
+}
